@@ -14,7 +14,7 @@ class Project {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(updatable = false)
-    var id:Long?= null
+    var id: Int?= null
     var title: String?= null
     var estimate: Int? = null
     var description: String?= null

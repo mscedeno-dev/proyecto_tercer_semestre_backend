@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 import java.lang.Exception
 @Service
-class UsersService {
+class   UsersService {
     @Autowired
     lateinit var usersRepository: UsersRepository
     fun list() :List<Users>{
@@ -17,6 +17,11 @@ class UsersService {
 
     fun save (users: Users): Users {
         return usersRepository.save(users)
+    }
+
+    fun getById(id: Int?): Users {
+        return usersRepository.findById(id)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "id no existe")
     }
 
     fun update(users: Users): Users {
@@ -38,6 +43,17 @@ class UsersService {
                 fullname = users.fullname
             }
             return usersRepository.save(response)
+        }
+        catch (ex: Exception){
+            throw ResponseStatusException(HttpStatus.NOT_FOUND,ex.message)
+        }
+    }
+
+    fun deleteById (id: Int?) {
+        try {
+            usersRepository.findById(id)
+                ?:throw Exception("ID no existe")
+            usersRepository.deleteById(id!!)
         }
         catch (ex: Exception){
             throw ResponseStatusException(HttpStatus.NOT_FOUND,ex.message)

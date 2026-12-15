@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.CrossOrigin
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -24,6 +27,12 @@ class ProjectsController {
     fun list():List<Project>{
     return projectsService.list()
     }
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Int): ResponseEntity<Project> {
+        return ResponseEntity(projectsService.getById(id), HttpStatus.OK)
+    }
+
     @PostMapping
     fun save(@RequestBody projects: Project):Project?{
         return projectsService.save(projects)
@@ -32,6 +41,17 @@ class ProjectsController {
     @PutMapping
     fun update (@RequestBody projects: Project): ResponseEntity<Project>{
         return ResponseEntity(projectsService.update(projects),HttpStatus.OK)
+    }
+
+    @PatchMapping
+    fun updateData (@RequestBody projects: Project): ResponseEntity<Project> {
+        return ResponseEntity(projectsService.updateData(projects), HttpStatus.OK)
+    }
+
+    @DeleteMapping("/{id}")
+    fun deleteById (@PathVariable id: Int): ResponseEntity<Void> {
+        projectsService.deleteById(id)
+        return ResponseEntity(HttpStatus.NO_CONTENT)
     }
 
 }

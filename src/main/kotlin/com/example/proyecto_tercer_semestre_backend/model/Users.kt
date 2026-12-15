@@ -13,11 +13,11 @@ class Users {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(updatable = false)
-    var id:Long?= null
+    var id: Int?= null
     var fullname:String?= null
     var email:String?= null
     var contact: String?= null
     var states:String?= null
-    @Column(name = "id_skill")
-    var idSkill:Int?= null
+    @Column(name = "id_project")
+    var idProject:Int?= null
 }

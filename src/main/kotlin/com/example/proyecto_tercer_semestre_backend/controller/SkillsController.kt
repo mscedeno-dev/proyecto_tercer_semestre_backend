@@ -18,6 +18,11 @@ class SkillsController {
         return skillsService.list()
     }
 
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Int): ResponseEntity<Skills> {
+        return ResponseEntity(skillsService.getById(id), HttpStatus.OK)
+    }
+
     @PostMapping
     fun save(@RequestBody skills: Skills): Skills?{
         return skillsService.save(skills)
@@ -31,5 +36,11 @@ class SkillsController {
     @PatchMapping
     fun updateData (@RequestBody skills: Skills): ResponseEntity<Skills> {
         return ResponseEntity(skillsService.updateData(skills), HttpStatus.OK)
+    }
+
+    @DeleteMapping("/{id}")
+    fun deleteById (@PathVariable id: Int): ResponseEntity<Void> {
+        skillsService.deleteById(id)
+        return ResponseEntity(HttpStatus.NO_CONTENT)
     }
 }

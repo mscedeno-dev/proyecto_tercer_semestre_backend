@@ -26,6 +26,7 @@ class ProjectSkillsService {
         val projects = projectRepository.findAll()
         return projects.map { project ->
            val skills = skillsRepository.findByIdProject(project.id)
+           val users = usersRepository.findByIdProject(project.id)
            ProjectDTO(
                 id = project.id,
                 title = project.title,
@@ -35,26 +36,22 @@ class ProjectSkillsService {
                 workLevel = project.workLevel,
                 typeWork = project.typeWork,
                 skills = skills.map { skill ->
-                    val users = usersRepository.findByIdSkill(skill.id)
                     SkillDTO(
                         id= skill.id,
                         idProject = skill.idProject,
                         description = skill.description,
-                        users = users.map{ user ->
-                            UsersDTO(
-                                id= user.id,
-                                fullname = user.fullname,
-                                email = user.email,
-                                contact = user.contact,
-                                states = user.states,
-                                idSkill = user.idSkill,
-                            )
-
-                        }
                     )
-
-                } ,
-
+                },
+                users = users.map { user ->
+                    UsersDTO(
+                        id= user.id,
+                        fullname = user.fullname,
+                        email = user.email,
+                        contact = user.contact,
+                        states = user.states,
+                        idProject = user.idProject,
+                    )
+                },
             )
         }
     }

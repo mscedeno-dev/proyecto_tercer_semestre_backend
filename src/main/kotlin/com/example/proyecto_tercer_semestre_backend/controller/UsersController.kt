@@ -18,6 +18,11 @@ class UsersController {
         return usersService.list()
     }
 
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Int): ResponseEntity<Users> {
+        return ResponseEntity(usersService.getById(id), HttpStatus.OK)
+    }
+
     @PostMapping
     fun save(@RequestBody users: Users): Users?{
         return usersService.save(users)
@@ -31,5 +36,11 @@ class UsersController {
     @PatchMapping
     fun updateData (@RequestBody users: Users): ResponseEntity<Users> {
         return ResponseEntity(usersService.updateData(users),HttpStatus.OK)
+    }
+
+    @DeleteMapping("/{id}")
+    fun deleteById (@PathVariable id: Int): ResponseEntity<Void> {
+        usersService.deleteById(id)
+        return ResponseEntity(HttpStatus.NO_CONTENT)
     }
 }

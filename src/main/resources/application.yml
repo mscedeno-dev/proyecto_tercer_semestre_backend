@@ -16,9 +16,9 @@ spring:
     schemas: public
 
   datasource:
-    url: jdbc:postgresql://lallah.db.elephantsql.com:5432/pdmbdgst?socketTimeout=3
-    username: pdmbdgst
-    password: QlxIsSgMS57-IYHxJ6O8Pzg0YCpWnQYp
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/proyecto_tercer_semestre}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
     driverClassName: org.postgresql.Driver
 
 

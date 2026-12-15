@@ -20,6 +20,12 @@ class ProjectsService {
     fun save (project: Project):Project{
         return projectRepository.save(project)
     }
+
+    fun getById(id: Int?): Project {
+        return projectRepository.findById(id)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "id no existe")
+    }
+
     fun update(project: Project): Project {
         try {
             projectRepository.findById(project.id)
@@ -31,5 +37,31 @@ class ProjectsService {
         }
     }
 
+    fun updateData (project: Project): Project
+    {
+        try {
+            val response= projectRepository.findById(project.id)
+                ?:throw Exception("ID no existe")
+            response.apply {
+                title = project.title
+                description = project.description
+            }
+            return projectRepository.save(response)
+        }
+        catch (ex: Exception){
+            throw ResponseStatusException(HttpStatus.NOT_FOUND,ex.message)
+        }
+    }
+
+    fun deleteById (id: Int?) {
+        try {
+            projectRepository.findById(id)
+                ?:throw Exception("ID no existe")
+            projectRepository.deleteById(id!!)
+        }
+        catch (ex: Exception){
+            throw ResponseStatusException(HttpStatus.NOT_FOUND,ex.message)
+        }
+    }
 
 }
