@@ -52,45 +52,105 @@ DB_PASSWORD=changeme
 ## Declaración de uso de Inteligencia Artificial
 
 Este proyecto se desarrolló con la asistencia de **Claude Code (Anthropic)** como herramienta de
-apoyo. A continuación se detalla, de forma transparente, en qué consistió esa asistencia y qué
-decisiones y trabajo correspondieron directamente al autor del proyecto.
+apoyo, en 4 sesiones de trabajo guiado entre el 1 y el 14 de diciembre de 2026. A continuación se
+detalla, de forma transparente, qué se le pidió a la IA en cada sesión (con los prompts textuales
+que dieron inicio a cada tarea), qué hizo la IA y qué decisiones y trabajo correspondieron
+directamente al autor.
 
-**Contexto:** el proyecto se recibió ya clonado de un repositorio base, y un docente señaló que
-presentaba errores y estaba desactualizado al intentar ejecutarlo. A partir de ahí se hizo un
-diagnóstico guiado, error por error, con confirmación previa del autor antes de aplicar cada
-cambio importante.
+### Sesión 1 — Diagnóstico inicial (1-2 de diciembre, 2026)
 
-**Tareas en las que se usó asistencia de IA:**
-- Diagnóstico de la causa raíz del error `Unsupported Database: PostgreSQL 18.3` (incompatibilidad
-  entre la versión de Flyway que trae Spring Boot 3.5.16 y PostgreSQL 18) y propuesta de la
-  solución: fijar `flyway.version` a `11.20.3` y agregar la dependencia
-  `flyway-database-postgresql`.
-- Actualización de `spring-boot-starter-parent` a la versión `3.5.16`.
-- Redacción de las migraciones `V2__fix_constraints.sql` y `V3__users_relate_to_project.sql`
-  (incluyendo el backfill de datos al mover la relación de `users`).
-- Ajuste de `ProjectRepository`, `SkillsRepository` y `UsersRepository` de `Long` a `Int` para que
-  coincidieran con el cambio de tipo que el autor ya había hecho en los modelos.
-- Implementación de los endpoints `GET /{id}` faltantes en los 3 controllers.
-- Implementación del `PATCH` faltante en `Project` y del `DELETE` en los 3 recursos, siguiendo el
-  mismo patrón (`ResponseStatusException(NOT_FOUND)`) que ya usaban los métodos existentes.
-- Migración de las credenciales de PostgreSQL desde texto plano en `application.yml` hacia
-  variables de entorno (`.env.example`), tras detectar ese riesgo de seguridad.
-- Redacción de este README.
+El proyecto venía clonado del repositorio base del docente (`jhos-vac/proyecto_tercer_semestre_backend`)
+y no corría. Prompts del autor que dieron inicio a esta sesión:
 
-**Decisiones y trabajo que correspondieron directamente al autor:**
-- La decisión de aplanar la relación `project → skills → users` a dos relaciones independientes
-  (`project → skills` y `project → users`) fue indicada explícitamente por el autor; la IA solo
-  implementó esa decisión en código y migraciones.
-- El cambio de tipo de `id` de `Long?` a `Int?` en los 3 modelos (`Project`, `Skills`, `Users`) lo
-  hizo el autor por su cuenta en IntelliJ IDEA, antes de pedir ayuda para arreglar la compilación
-  resultante.
-- Cada cambio relevante (actualización de dependencias, nueva migración, cambio de relación entre
-  entidades) fue revisado y confirmado por el autor antes de aplicarse.
-- Las pruebas de extremo a extremo (compilación, migraciones contra PostgreSQL local, pruebas de
-  los endpoints con `curl` y verificación de datos con `psql`) fueron ejecutadas y verificadas
-  manualmente, no simuladas.
-- La decisión de posponer la corrección de `Project.estimate` (tipo `Int` vs columna
-  `NUMERIC(10,5)`) fue explícita del autor, para abordarla en una iteración futura.
+> "clona ese repositporio de git hub en mi escritorio y analizalo y explicame que es lo que hace ese
+> backend y tambien porfa explicame que en si es lo que hace un backend"
 
-El autor declara comprender el funcionamiento del código entregado y asume la responsabilidad
-sobre las decisiones de diseño tomadas en este proyecto.
+> "conecta el back con mi base de datos de prostgress y enciende el back (ahora el profe dice que hay
+> ciertos problemas en este back si los ves me vas diciendo que son y vamos viendo como se resuleve
+> ya que hay que crear por versionamiento) y antes de hacer algo avisame"
+
+> "papi segun el profe hay unn error cuando intentas iniciar el back ya se te genero o no segun el
+> error es que el proyecto esta desactualizado o algo asi revisa bien eso porfi"
+
+> "ahora revisa la base de datos revises los errores que tengas y creas el archivo v2 para arreglar
+> la base de datos" / "por ahora solo la base de datos" (al decidir posponer la corrección de
+> `Project.estimate`)
+
+**Hizo la IA:** diagnosticó la causa raíz del error `Unsupported Database: PostgreSQL 18.3`
+(incompatibilidad entre la versión de Flyway que trae Spring Boot 3.5.16 y PostgreSQL 18), propuso
+fijar `flyway.version` a `11.20.3` y agregar la dependencia `flyway-database-postgresql`, actualizó
+`spring-boot-starter-parent` a `3.5.16`, conectó el proyecto al PostgreSQL local del autor y redactó
+`V2__fix_constraints.sql`.
+
+**Hizo el autor:** pidió explícitamente avisarle antes de aplicar cambios ("antes de hacer algo
+avisame"), decidió posponer a propósito la corrección de `Project.estimate`, y verificó el resultado
+pidiendo peticiones `GET` reales contra el backend ya levantado.
+
+### Sesión 2 — Relación entre `project`, `skills` y `users` (4-5 de diciembre, 2026)
+
+El autor retomó el proyecto y pidió cambiar cómo se relacionaban las 3 tablas. Ante la pregunta de
+cómo debía quedar esa relación, el autor respondió textualmente:
+
+> "project a user y skills a project ese asi debe ser el nuevo flujo corrigue la base de datos v2 a
+> esa manera y los dtos tmb a base de lo que yo tengo ya que copie al profe pero la finalidad es que
+> la relacion quede de projecto a usuario y skills a projecto"
+
+**Hizo la IA:** implementó esa decisión — migración `V3__users_relate_to_project.sql` (con backfill
+de los datos existentes), ajustó `ProjectRepository`/`SkillsRepository`/`UsersRepository` de `Long` a
+`Int` (para calzar con el cambio de tipo que el autor ya había hecho en los modelos desde IntelliJ) y
+actualizó los DTOs (`ProjectDTO`, `SkillDTO`, `UsersDTO`).
+
+**Hizo el autor:** tomó la decisión de diseño de aplanar la relación `project → skills → users` en
+dos relaciones independientas desde `project` (en vez de que `users` dependiera de `skills`), cambió
+por su cuenta el tipo de `id` de `Long?` a `Int?` en los 3 modelos, y pidió las pruebas de los nuevos
+endpoints (`"a ver ahora haz endpoints get de prueba"`) antes de dar el cambio por cerrado.
+
+### Sesión 3 — CRUD completo (8 de diciembre, 2026)
+
+El docente pidió completar el CRUD de los 3 recursos. Prompt del autor:
+
+> "haber papi ahora hable con el profe y toca agregarle todo el crud getid el get patch put delete
+> post getlist en los service y controlers guiate porfa commo esta el cdigo para que siga con la
+> misma forma y logica pero me gustaria entender como lo haces y como funciona asi que tal si me vas
+> explicando"
+
+**Hizo la IA:** auditó qué endpoints ya existían y cuáles faltaban (solo faltaban `PATCH` en
+`Project` y `DELETE` en los 3 recursos) e implementó `ProjectsService.updateData()` +
+`@PatchMapping` en `Project`, siguiendo el mismo patrón que ya usaba `Skills`/`Users`.
+
+**Hizo el autor:** pidió explícitamente que, además del código, se le explicara cada cambio con
+analogías y se verificara su comprensión antes de avanzar al siguiente endpoint (no quiso escribir
+el código él mismo ni dividir el trabajo a medias) — ver modo de trabajo elegido en esa sesión.
+
+### Sesión 4 — Cierre del CRUD, variables de entorno y publicación en GitHub (14 de diciembre, 2026)
+
+> "termina de agregar el crud en donde te habia dicho"
+
+> "no quiero que ahora subamos este back en un repositorio de git en mi cuenta de mscedeno-dev"
+
+**Hizo la IA:** terminó el `DELETE` en los 3 recursos, detectó y corrigió el riesgo de tener las
+credenciales de PostgreSQL en texto plano en `application.yml`, moviéndolas a variables de entorno
+(`.env.example`), y subió el proyecto completo al repositorio
+`https://github.com/mscedeno-dev/proyecto_tercer_semestre_backend` conservando el historial de
+commits original (por eso el docente `jhos-vac`, autor del repositorio base, aparece también como
+colaborador en GitHub). Los commits hechos junto con la IA en esta sesión incluyen el trailer
+`Co-Authored-By: Claude Sonnet 5`, por lo que GitHub también muestra a la IA como colaboradora en
+esos commits específicos — y por lo que se redactó esta misma declaración.
+
+**Hizo el autor:** decidió el nombre de la cuenta y el repositorio de destino, y preguntó y confirmó
+entender por qué aparecían tanto el docente como la IA en la lista de colaboradores de GitHub antes
+de dejarlo así.
+
+### Nota sobre los pendientes conocidos
+
+Los puntos listados en "Pendientes conocidos" arriba (CORS sin `@Configuration`, `Project.estimate`
+sin decimales, validación no usada, manejo de errores repetido) fueron detectados durante el
+diagnóstico pero **no se corrigieron a propósito**, para no exceder lo que el autor pidió en cada
+sesión.
+
+### Declaración final
+
+Los prompts citados arriba son transcripciones literales de lo escrito por el autor en cada sesión
+(tal cual, sin corregir ortografía), usados aquí como evidencia real de qué se le pidió a la IA y
+qué no. El autor declara comprender el funcionamiento del código entregado, haber tomado él mismo
+las decisiones de diseño descritas, y asume la responsabilidad sobre el trabajo final entregado.
